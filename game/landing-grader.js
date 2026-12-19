@@ -1,27 +1,40 @@
-// Landings are graded on sink, speed, alignment (the ball) and weight still
-// aboard \u2014 shown live on final, never asserted after the fact. A needs a
-// greased arrival light; landing full-tank heavy caps the grade by physics.
+// Landing grades. Every sortie ends on a strip, and the grade is priced
+// into the score, so the panel previews it live: sink rate, touchdown
+// speed against the stall, ball centred, and whether you landed heavy.
+window.WB = window.WB || {};
 WB.gradeBands = [
-  { min: 88, grade: "A \u2014 greased" },
-  { min: 72, grade: "B \u2014 firm, honest" },
-  { min: 52, grade: "C \u2014 heavy arrival" },
-  { min: 30, grade: "D \u2014 bent something" },
-  { min: -1, grade: "F \u2014 write-off" },
+  { min: 90, grade: "A+", note: "greased it — Voss felt that one" },
+  { min: 80, grade: "A", note: "textbook arrival" },
+  { min: 65, grade: "B", note: "firm but honest" },
+  { min: 50, grade: "C", note: "crossed-up or fast; the strip forgave you" },
+  { min: 35, grade: "D", note: "heavy arrival, mechanics wince" },
+  { min: 0, grade: "F", note: "that was a controlled crash" }
 ];
+// Score the arrival out of 100. A needs sink under 300 fpm and speed under
+// 118 kt with the ball centred; landing with water aboard taxes everything.
 WB.gradeLanding = s => {
-  const sink = Math.abs(Math.min(0, s.vsi));
-  const over = Math.max(0, s.spd - 118);
-  const heavy = s.water > 500 ? 18 : 0;
-  const pts = Math.min(s.gradeCap || 100,
-    Math.max(0, 100 - sink / 24 - over * 1.6 - Math.abs(s.ball) * 22 - heavy));
-  const band = WB.gradeBands.find(b => pts > b.min) || WB.gradeBands[4];
-  return { pts: Math.round(pts), grade: band.grade,
-    sink: Math.round(sink), speed: Math.round(s.spd) };
+  const sink = Math.abs(Math.round(s.vsi || 0));
+  const speed = Math.round(s.spd || 0);
+  const stall = WB.stallSpeed ? WB.stallSpeed(s) : WB.CONFIG.stallCleanKt;
+  let pts = 100;
+  pts -= WB.clamp((sink - 240) / 9, 0, 46);                    // sink past a kiss
+  pts -= WB.clamp(Math.abs(speed - 108) * 0.9, 0, 30);         // fast or hanging
+  pts -= WB.clamp(Math.abs(s.ball || 0) * 34, 0, 26);          // crossed-up
+  pts -= WB.tankFrac(s) * 22;                                  // landed heavy
+  if (speed < stall + 4) pts -= 12;
+  if (WB.crosswindKt && WB.crosswindKt(s) > 18) pts -= 6; // gusty crosswind arrival                             // mushing in
+  pts = Math.round(WB.clamp(pts, 0, s.gradeCap ?? 100));
+  const band = WB.gradeBands.find(b => pts >= b.min) || WB.gradeBands[WB.gradeBands.length - 1];
+  return { grade: band.grade, pts, sink, speed, note: band.note,
+           stallKt: stall, heavy: (s.water || 0) > 500 };
 };
 WB.touchdownAdvice = s => {
   const g = WB.gradeLanding(s);
-  if (g.sink >= 600) return "sink killing the grade \u2014 flare or go around";
-  if (Math.abs(s.ball) >= 0.2) return "ball out \u2014 Q/E rudder before touchdown";
-  if (s.water > 500) return "still heavy \u2014 dump or accept the cap";
-  return "on profile \u2014 hold it to the numbers";
+  if (g.heavy) return "Dump the water first — landing heavy caps the grade and bends gear.";
+  if (Math.abs(s.ball || 0) >= 0.2) return "Ball out: Q/E to centre it, or go around for -260 kg.";
+  if (g.sink >= 500) return "Sink " + g.sink + " fpm is an arrival, not a landing — flare earlier.";
+  if (g.speed >= 118) return g.speed + " kt is too fast for an A; bleed speed, keep the stall in sight.";
+  return "On profile: sink " + g.sink + " fpm, " + g.speed + " kt, ball centred — put it down.";
 };
+// Points the grade is worth at turnaround, shown before the pilot commits.
+WB.landingValue = s => WB.gradeLanding(s).pts * 4;

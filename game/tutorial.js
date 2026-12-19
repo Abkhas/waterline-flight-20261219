@@ -1,15 +1,29 @@
-// Ninety-second teach-in, shown in the log rail one line at a time: scoop
-// low, climb priced, drop into wind, land graded. Each line names its number.
+// First-sortie coaching. Short orders in the order a new pilot needs them:
+// scoop low, climb heavy and fast, drop on the line, land centred. Once
+// the pilot has flown or decided enough, the coach shuts up.
+window.WB = window.WB || {};
 WB.TUTORIAL = [
-  "1 \u00b7 Dive to Mirror Lake, SPACE under 260 ft at 92\u2013150 kt to scoop 6,000 L.",
-  "2 \u00b7 Full tank stalls at 118 kt. Price the ridge with 1/2/3 before you climb.",
-  "3 \u00b7 Drop at ~620 ft into wind over the ring. Empty or wild drops cost points.",
-  "4 \u00b7 Bingo fuel means land. Sink, speed and the ball decide your grade.",
+  "SCOOP: skim a lake under 260 ft at 92–150 kt, then SPACE. Full tank = stall 118 kt.",
+  "CLIMB heavy and fast — never let a full tank sag toward the 118 kt stall.",
+  "DROP at ~620 ft into the wind, ball centred (Q/E), then SPACE on the fire ring.",
+  "DECIDE with 1/2/3 when a fork appears — every price is shown before you press.",
+  "LAND graded: sink under 300 fpm, under 118 kt, ball centred. X dumps water to live.",
+  "BINGO fuel means land now. Twelve sorties, ahead of Capt. Voss, hull above zero."
 ];
+// The coaching line that matches what the aircraft is doing right now.
 WB.tutorialStepFor = s => {
-  if (s.water <= 0 && s.phase === "fly") return WB.TUTORIAL[0];
-  if (s.water > 0 && s.alt < 900) return WB.TUTORIAL[1];
-  if (s.water > 0) return WB.TUTORIAL[2];
-  return WB.TUTORIAL[3];
+  if (WB.tutorialDone(s)) return "";
+  if (s.bingo) return WB.TUTORIAL[5];
+  if ((s.water || 0) < 500 && (s.alt || 0) > WB.CONFIG.scoopMaxFt) return WB.TUTORIAL[0];
+  if ((s.water || 0) > 4000 && (s.spd || 0) < 132) return WB.TUTORIAL[1];
+  if ((s.engineHeat || 0) > 92) return "Engines hot: ease the throttle, cool the radials, climb on the column.";
+  if ((s.water || 0) > 500) return WB.TUTORIAL[2];
+  if (s.decision) return WB.TUTORIAL[3];
+  if ((s.alt || 0) < 500) return WB.TUTORIAL[4];
+  return WB.TUTORIAL[0];
 };
-WB.tutorialDone = s => s.sortie >= 2 || s.decisionsMade >= 3;
+// Two sorties or three priced decisions and the pilot is on their own.
+WB.tutorialDone = s => (s.sortie || 0) >= 2 || (s.decisionsMade || 0) >= 3;
+// Progress through the coaching, for the day panel.
+WB.tutorialProgress = s => WB.tutorialDone(s) ? "coach signed off"
+  : "coach: sortie " + ((s.sortie || 0) + 1) + " · " + (s.decisionsMade || 0) + "/3 decisions";
