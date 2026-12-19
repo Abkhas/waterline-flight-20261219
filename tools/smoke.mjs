@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 globalThis.window = globalThis; globalThis.addEventListener = () => {};
 globalThis.localStorage = { getItem: () => null, setItem: () => {} };
-const order = readFileSync(new URL("../index.html", import.meta.url), "utf8").match(/game\/[a-z-]+\.js/g);
-for (const f of order) eval(readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+const order = readFileSync(new URL("../game/index.html", import.meta.url), "utf8").match(/[a-z-]+\.js/g);
+for (const f of order) eval(readFileSync(new URL("../game/" + f, import.meta.url), "utf8"));
 let fails = 0;
 const ok = (cond, name) => { if (!cond) { fails++; console.error("FAIL", name); } else console.log("ok  ", name); };
 

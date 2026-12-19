@@ -34,10 +34,10 @@ WB.drawHUD = (c, s, W, H) => {
   if (s.shot === "land") WB.drawGradePanel(c, s); else WB.drawDecisionPanel(c, s);
   if (s.shot === "plan") { WB.drawMap(c, s, 16, 292, 640, 282); WB.drawDayPanel(c, s, 668, 292, 340, 282); }
   else {
-    WB.gauge(c, 66, 512, 40, "FUEL", s.fuel, 0, 2400, "kg");
-    WB.gauge(c, 166, 512, 40, "WATER", s.water, 0, 6000, "L");
-    WB.gauge(c, 266, 512, 40, "HEAT", s.engineHeat, 0, 100, "%", true);
-    WB.gauge(c, 366, 512, 40, "HULL", s.hull, 0, 100, "%");
+    WB.gauge(c, 58, 512, 38, "FUEL", s.fuel, 0, 2400, "kg");
+    WB.gauge(c, 146, 512, 38, "WATER", s.water, 0, 6000, "L");
+    WB.gauge(c, 234, 512, 38, "HEAT", s.engineHeat, 0, 100, "%", true);
+    WB.gauge(c, 322, 512, 38, "HULL", s.hull, 0, 100, "%");
     // containment + homes chips above gauges
     c.fillStyle = "rgba(8,16,26,.88)"; c.fillRect(16, 436, 420, 34);
     c.fillStyle = "#fff"; c.font = "bold 14px system-ui";
@@ -48,7 +48,7 @@ WB.drawHUD = (c, s, W, H) => {
   // footer proof strip
   c.fillStyle = "rgba(8,16,26,.94)"; c.fillRect(0, H - 32, W, 32);
   c.fillStyle = "#e8f2fa"; c.font = "bold 12.5px system-ui"; c.textAlign = "center";
-  c.fillText("12 sorties · 18 fires · 9 lakes · 7 strips · W/S throttle · ↑↓ pitch · A/D turn · Q/E rudder · SPACE scoop/drop · X dump · 1/2/3 decide · blind pressing costs hull & points", W / 2, H - 11, 1008);
+  c.fillText("12 sorties · 18 fires · 9 lakes · 7 strips · W/S throttle · ↑↓ pitch · A/D turn · Q/E rudder · SPACE/click scoop/drop · mouse aim · wheel throttle · 1/2/3 decide · blind pressing costs hull", W / 2, H - 11, 1008);
 };
 WB.drawDecisionPanel = (c, s) => {
   const d = WB.DECISIONS[s.decisionIdx % WB.DECISIONS.length];

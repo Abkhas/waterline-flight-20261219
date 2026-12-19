@@ -27,7 +27,11 @@ WB.newState = shot => {
     alignFire(); s.log.push("🗺 Chart open: route " + WB.missionText(s)); }
   if (shot === "land") { s.alt = 180; s.spd = 112; s.water = 0; s.dropping = false; s.vsi = -420;
     s.decisionIdx = 6; s.pitch = -0.2; s.ball = 0.34; s.bank = 4; s.sortie = 7; s.score = 8120; s.rivalScore = 7640;
-    alignFire(); WB.FIRES[s.fireIdx].contained = 74; s.log.push("🛬 Final, Strip 27: sink 420 fpm, ball out — Q/E or go around"); }
+    alignFire(); WB.FIRES[s.fireIdx].contained = 74;
+    s.log = ["💧 SCOOPED 6,000 L at Heron Water — stall now 118 kt  +240",
+      "🎯 DROP on Lantern Hill: 74% contained  +812 · homes saved 23",
+      "▲ Voss dropped on Dry Falls  +540 — you lead Capt. Voss by 480 pts",
+      "🛬 Final, Orchard Strip: sink 420 fpm, ball out — Q/E or go around"]; }
   if (shot === "debrief") { s.phase = "debrief"; s.won = true; s.alt = 0; s.spd = 0; s.water = 0;
     s.dropping = false; s.sortie = 12; s.drops = 14; s.scoops = 15; s.decisionsMade = 11;
     s.score = 11728; s.rivalScore = 9980; s.homesSaved = 34; s.homesLost = 9; s.fuel = 386; s.hull = 71;

@@ -16,9 +16,9 @@ LOSE = hull 0, 40 homes burned, flameout away from a strip, or the storm front c
 the valley with Voss ahead. The debrief prints the full score ledger (drops, homes,
 landing grades, decisions, waste) — it sums to the headline score.
 
-**Play:** open `index.html` in a desktop browser (no network, no build step).
+**Play:** open `game/index.html` in a desktop browser (no network, no build step).
 W/S throttle · ↑/↓ pitch · A/D turn · Q/E rudder · SPACE scoop/drop · X dump-to-live ·
-1/2/3 decide · P pause · R restart day.
+1/2/3 decide · P pause · R restart day. Mouse: move to aim pitch/turn, wheel = throttle, click = scoop/drop.
 Blind pressing is negative-EV (smoke-tested: 20 blind presses ≈ −1,775 pts): bad scoops
 and empty/wild drops cost hull and points, throttle slamming overheats the twin radials,
 and a full tank flown slow stalls.
@@ -32,7 +32,7 @@ render, HUD, input, audio, save. Headless invariants: `node tools/smoke.mjs`.
 
 Screenshots in `screenshots/` are live mid-sortie states at 1024×640 (cover heavy-climb
 decision / valley-chart planning / final approach with grade preview / day-won debrief).
-Shot presets: `index.html?shot=cover|plan|land|debrief` (add `&freeze=1` to hold the frame).
+Shot presets: `game/index.html?shot=cover|plan|land|debrief` (add `&freeze=1` to hold the frame).
 
 <!-- At submit time (repo created after open): add the three live make.fun badges
      (competition + owner/repo rank + reward), About homepage + makefun topic,

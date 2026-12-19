@@ -1,4 +1,4 @@
-// Keyboard: 1/2/3 decide (only when a fork is open), SPACE scoop/drop priced by context,
+// Keyboard + mouse: 1/2/3 decide (only when a fork is open), SPACE scoop/drop priced by context,
 // X dump-to-live, W/S throttle, arrows pitch, A/D turn, Q/E rudder, P pause, R restart day.
 WB.bindInput = s => {
   const keys = {};
@@ -11,14 +11,18 @@ WB.bindInput = s => {
     if (e.key.toLowerCase() === "p") s.paused = !s.paused;
   });
   addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+  addEventListener("mousemove", e => { s.mousePitch = WB.clamp((0.5 - e.clientY / innerHeight) * 1.7, -0.85, 0.85);
+    s.mouseTurn = WB.clamp((e.clientX / innerWidth - 0.5) * 2, -1, 1); });
+  addEventListener("wheel", e => { s.throttle = WB.clamp(s.throttle - Math.sign(e.deltaY) * 0.06, 0, 1); }, { passive: true });
+  addEventListener("mousedown", () => WB.contextAction(s));
   s.keys = keys; return keys;
 };
 WB.pollInput = (s, dt) => {
   const k = s.keys || {};
   if (k["w"]) s.throttle = WB.clamp(s.throttle + dt * 0.55, 0, 1);
   if (k["s"]) s.throttle = WB.clamp(s.throttle - dt * 0.55, 0, 1);
-  s.pitch = WB.lerp(s.pitch, k["arrowup"] ? 0.85 : k["arrowdown"] ? -0.85 : 0.12, dt * 5);
-  s.turn = WB.lerp(s.turn, k["a"] ? -1 : k["d"] ? 1 : 0, dt * 5);
+  s.pitch = WB.lerp(s.pitch, k["arrowup"] ? 0.85 : k["arrowdown"] ? -0.85 : (s.mousePitch ?? 0.12), dt * 5);
+  s.turn = WB.lerp(s.turn, k["a"] ? -1 : k["d"] ? 1 : (s.mouseTurn ?? 0) * 0.7, dt * 5);
   s.rudder = k["q"] ? -0.8 : k["e"] ? 0.8 : s.turn * 0.75;
 };
 WB.contextAction = s => { // one button, priced by context: wrong place = damage/points, never free

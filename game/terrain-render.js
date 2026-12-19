@@ -22,6 +22,7 @@ WB.drawTerrain = (c, s, W, H) => {
     c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x, y - hgt); c.lineTo(x + 5, y); c.closePath(); c.fill();
   }
   if (s.shot === "land") return WB.drawRunway(c, s, W, H, hor);
+  if (s.shot === "plan" || s.phase === "debrief") return; // chart/ledger own the frame, no ghost labels
   // scoop lake with wake lines + window label
   c.fillStyle = "#2f8fb8"; c.beginPath(); c.ellipse(208, hor + 122, 202, 46, 0, 0, 7); c.fill();
   c.fillStyle = "#3fa7c9"; c.beginPath(); c.ellipse(208, hor + 116, 188, 40, 0, 0, 7); c.fill();
@@ -66,7 +67,8 @@ WB.drawRunway = (c, s, W, H, hor) => {
   for (let i = 0; i < 4; i++) { c.fillStyle = (onPath ? i < 2 : i < 1) ? "#fff" : "#ff4a2f";
     c.beginPath(); c.arc(648 + i * 26, hor + 150, 9, 0, 7); c.fill(); }
   c.fillStyle = "#fff"; c.font = "bold 13px system-ui"; c.fillText("PAPI " + (onPath ? "2W 2R · ON PATH" : "TOO LOW"), 687, hor + 126);
-  c.fillText(stripName.toUpperCase() + " · 620 M · WIND " + s.windKt + " KT", 512, hor + 44);
+  c.fillStyle = "rgba(8,16,26,.88)"; c.fillRect(372, hor + 72, 280, 26); c.fillStyle = "#fff";
+  c.fillText(stripName.toUpperCase() + " · 620 M · WIND " + s.windKt + " KT", 512, hor + 90);
   // windsock + strip buildings + parked Voss plane silhouette
   c.strokeStyle = "#ddd"; c.lineWidth = 3; c.beginPath(); c.moveTo(778, hor + 210); c.lineTo(778, hor + 130); c.stroke();
   c.fillStyle = "#ff7a2f"; c.beginPath(); c.moveTo(778, hor + 130); c.lineTo(826, hor + 140); c.lineTo(778, hor + 150); c.closePath(); c.fill();
