@@ -1,0 +1,8 @@
+// Central tuning: every number the cover quotes lives here, so HUD, physics and pricing never disagree.
+window.WB=window.WB||{};
+WB.CONFIG={title:"WATERLINE",craft:"MULE-9 water bomber",sorties:12,fires:18,lakes:9,strips:7,
+ tankLitres:6000,startFuel:1840,bingoFuel:420,rival:"Capt. Voss",rivalScore:6120,
+ stallCleanKt:82,stallFullKt:118,maxKt:196,ceilingFt:4200,decisionEvery:0.34};
+WB.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+WB.lerp=(a,b,t)=>a+(b-a)*t;
+WB.fmt=(n,d=0)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
