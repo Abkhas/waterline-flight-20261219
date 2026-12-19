@@ -38,8 +38,3 @@ Screenshots in `screenshots/` are live mid-sortie states at 1024×640 (cover hea
 decision / valley-chart planning / final approach with grade preview / day-won debrief).
 Shot presets: `game/index.html?shot=cover|plan|land|debrief` (add `&freeze=1` to hold the frame).
 
-<!-- Packaging: badges above assume repo Abkhas/waterline-flight-20261219 — if the
-     executor creates a different repo name, update badges + commit before push.
-     Still needed at submit: About homepage + makefun topic, fresh-kit (level 211
-     verified 19 Dec 2026) main.ts/vendor dossier wiring + .makefun/owner.json from
-     kit init, transcript bundle, manifest=head. Root screenshots/ is the only copy. -->

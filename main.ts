@@ -1,5 +1,34 @@
-// WATERLINE entrypoint placeholder (pre-open skeleton, 19 Dec 2026).
-// At/after the 19:00 WIB open: replace with the fresh kit starter main.ts, which imports
-// buildDossier from vendor/ and writes dossier.json from index.html + screenshots/.
-// Do not hand-write dossier.json; the gate rebuilds it byte-for-byte with the kit library.
-export const ENTRY = { title: "WATERLINE", screenshots: ["screenshots/01-cover.png","screenshots/02-plan.png","screenshots/03-land.png","screenshots/04-debrief.png"] };
+// WATERLINE hand-in program: copies game/ and the root screenshots/ to the
+// output directory and writes dossier.json with the vendored make.fun library,
+// so the judge sheet is built from exactly the four shots in screenshots/.
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+mkdirSync(out, { recursive: true });
+cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+}
+
+const caps: DossierCaps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
+
+try {
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log(`dossier written to ${join(out, 'dossier.json')}`);
+} catch (err) {
+  if (!(err instanceof DossierError)) throw err;
+  console.error(`dossier refused: ${err.message}`);
+  process.exitCode = 1;
+}
