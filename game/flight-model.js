@@ -11,3 +11,10 @@ WB.stepFlight=(s,dt)=>{
   s.bank=WB.lerp(s.bank,s.turn*32,dt*4); s.hdg=(s.hdg+s.turn*14*dt*(s.spd/120)+360)%360;
   s.stalled=s.spd<stall; if(s.stalled)s.shake=Math.min(1,s.shake+dt*2); else s.shake*=0.92;
   return s;};
+
+WB.stallMarginKt = s => Math.round(s.spd - WB.stallSpeed(s));
+WB.energyState = s => s.spd < WB.stallSpeed(s) ? "stalled \u2014 nose down"
+  : WB.stallMarginKt(s) < 18 ? "thin margin over the stall"
+  : s.vsi > 300 ? "climbing with energy in hand" : "cruising energy";
+WB.climbMarginFt = s => Math.round(s.alt - 2900); // vs the ridge line
+WB.weightPenaltyKt = s => Math.round((s.water / WB.CONFIG.tankLitres) * 36);

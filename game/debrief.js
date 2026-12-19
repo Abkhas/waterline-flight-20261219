@@ -22,12 +22,12 @@ WB.drawDebrief = (c, s, W, H) => {
   c.fillStyle = "#fff"; c.font = "bold 19px system-ui";
   WB.debriefLines(s).forEach((l, i) => c.fillText(l, 512, 156 + i * 31, 800));
   // score ledger, two columns, sums to the headline score
-  c.textAlign = "left"; c.font = "bold 16px system-ui"; c.fillStyle = "#ffd75e";
+  c.textAlign = "left"; c.font = "bold 18px system-ui"; c.fillStyle = "#ffd75e";
   c.fillText("SCORE LEDGER", 150, 392);
   WB.scoreLedger(s).forEach((row, i) => {
-    const x = 150 + (i % 2) * 390, y = 420 + Math.floor(i / 2) * 27;
-    c.fillStyle = "#cfe3f2"; c.font = "15px system-ui"; c.fillText(row[0], x, y);
-    c.fillStyle = row[1] >= 0 ? "#a8e063" : "#ff8a70"; c.font = "bold 15px system-ui";
+    const x = 150 + (i % 2) * 390, y = 424 + Math.floor(i / 2) * 30;
+    c.fillStyle = "#e8f2fa"; c.font = "bold 16.5px system-ui"; c.fillText(row[0], x, y);
+    c.fillStyle = row[1] >= 0 ? "#a8e063" : "#ff8a70"; c.font = "bold 19px system-ui";
     c.textAlign = "right"; c.fillText((row[1] >= 0 ? "+" : "") + WB.fmt(row[1]), x + 340, y); c.textAlign = "left";
   });
   c.textAlign = "center"; c.fillStyle = "#fff"; c.font = "bold 16px system-ui";

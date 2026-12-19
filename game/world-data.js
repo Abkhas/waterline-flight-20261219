@@ -8,3 +8,14 @@ WB.STRIPS=["Home Strip 27","Ridge Field","Lakeside 09","Orchard Strip","Quarry F
  .map((name,i)=>({name,x:0.03+i*0.15,lengthM:620+i*55,slope:(i%3-1)*1.4}));
 WB.SORTIES=Array.from({length:12},(_,i)=>({n:i+1,fire:WB.FIRES[(i*3+6)%18].name,lake:WB.LAKES[(i+5)%9].name,
  strip:WB.STRIPS[(i+3)%7].name,windKt:6+(i*5)%22,goal:i%3===2?"land graded":"douse + return"}));
+
+WB.lakeByName = name => WB.LAKES.find(l => l.name === name) || WB.LAKES[0];
+WB.fireByName = name => WB.FIRES.find(f => f.name === name) || WB.FIRES[0];
+WB.stripByName = name => WB.STRIPS.find(t => t.name === name) || WB.STRIPS[0];
+WB.valleyTotals = () => ({
+  fires: WB.FIRES.length, lakes: WB.LAKES.length, strips: WB.STRIPS.length,
+  homesAtRisk: WB.FIRES.reduce((a, f) => a + f.homes, 0),
+  sorties: WB.SORTIES.length,
+});
+WB.hottestFire = () => WB.FIRES.reduce((a, f) =>
+  f.intensity * (1 - f.contained / 100) > a.intensity * (1 - a.contained / 100) ? f : a);

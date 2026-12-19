@@ -1,5 +1,9 @@
 # WATERLINE — scoop heavy, drop on the line, land graded
 
+[![make.fun](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/c/best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/Abkhas/waterline-flight-20261219/rank.svg)](https://make.fun/c/best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/Abkhas/waterline-flight-20261219/reward.svg)](https://make.fun/c/best-flight-game-20261219-1200)
+
 A complete browser flight game: pilot the Mule-9 water bomber through **12 sorties** over one
 inked valley — **18 named fires, 9 scoop lakes, 7 strips** — against **Capt. Voss** in the
 grey Mule-7, who flies the same valley on the same clock and drops on her own schedule.
@@ -34,7 +38,8 @@ Screenshots in `screenshots/` are live mid-sortie states at 1024×640 (cover hea
 decision / valley-chart planning / final approach with grade preview / day-won debrief).
 Shot presets: `game/index.html?shot=cover|plan|land|debrief` (add `&freeze=1` to hold the frame).
 
-<!-- At submit time (repo created after open): add the three live make.fun badges
-     (competition + owner/repo rank + reward), About homepage + makefun topic,
-     .makefun/owner.json, and the fresh-kit main.ts/vendor dossier wiring.
-     Root screenshots/ is the only copy — keep it hash-identical to any dashboard copy. -->
+<!-- Packaging: badges above assume repo Abkhas/waterline-flight-20261219 — if the
+     executor creates a different repo name, update badges + commit before push.
+     Still needed at submit: About homepage + makefun topic, fresh-kit (level 211
+     verified 19 Dec 2026) main.ts/vendor dossier wiring + .makefun/owner.json from
+     kit init, transcript bundle, manifest=head. Root screenshots/ is the only copy. -->

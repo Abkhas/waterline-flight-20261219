@@ -64,17 +64,17 @@ WB.boot = () => {
     if (s.shot === "plan" || s.phase === "debrief") { c.fillStyle = "rgba(5,10,16,.5)"; c.fillRect(0, 58, 1024, 582); }
     if (s.phase === "debrief") WB.drawDebrief(c, s, 1024, 640);
     else {
-      const px = s.shot === "plan" ? 252 : s.shot === "land" ? 392 : 368;
-      const py = s.shot === "plan" ? 244 : s.shot === "land" ? 300 : 322;
-      const sc = s.shot === "plan" ? 0.66 : 1.12;
+      const px = s.shot === "plan" ? 252 : s.shot === "land" ? 392 : 352;
+      const py = s.shot === "plan" ? 244 : s.shot === "land" ? 296 : 316;
+      const sc = s.shot === "plan" ? 0.66 : s.shot === "land" ? 1.24 : 1.29;
       WB.drawAircraft(c, s, px, py, sc);
       WB.drawEffects(c, s, 1024, 640);
       WB.drawHUD(c, s, 1024, 640);
-      if (s.shot !== "plan") { // log rail: proof the systems are firing
+      if (s.shot !== "plan") { // log rail: TWO lines only \u2014 proof, not clutter
         const lx = s.shot === "land" ? 596 : 452;
-        c.fillStyle = "rgba(8,16,26,.86)"; c.fillRect(lx, 470, 1024 - lx - 16, 102);
-        c.fillStyle = "#dff1fb"; c.font = "13px system-ui"; c.textAlign = "left";
-        s.log.slice(-4).forEach((l, i) => c.fillText(l, lx + 14, 494 + i * 21, 1024 - lx - 42));
+        c.fillStyle = "rgba(8,16,26,.86)"; c.fillRect(lx, 512, 1024 - lx - 16, 60);
+        c.fillStyle = "#dff1fb"; c.font = "bold 13.5px system-ui"; c.textAlign = "left";
+        s.log.slice(-2).forEach((l, i) => c.fillText(l, lx + 14, 536 + i * 22, 1024 - lx - 42));
       }
       if (s.paused) { c.fillStyle = "#fff"; c.font = "bold 34px system-ui"; c.textAlign = "center";
         c.fillText("PAUSED — P to resume", 512, 330); }

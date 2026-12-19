@@ -4,16 +4,35 @@
 WB.drawTerrain = (c, s, W, H) => {
   const hor = s.shot === "land" ? 300 : WB.cameraFor(s).horizon;
   const sky = c.createLinearGradient(0, 0, 0, hor + 60);
-  sky.addColorStop(0, "#16324f"); sky.addColorStop(0.55, "#c96a4a"); sky.addColorStop(1, "#ffd9a0");
+  sky.addColorStop(0, "#1d4568"); sky.addColorStop(0.5, "#7d7fa8");
+  sky.addColorStop(0.78, "#e07a4e"); sky.addColorStop(1, "#ffe3ae");
   c.fillStyle = sky; c.fillRect(0, 0, W, hor + 62);
   c.fillStyle = "#ffe9b8"; c.beginPath(); c.arc(880, 96, 38, 0, 7); c.fill();
   c.fillStyle = "rgba(255,233,184,.25)"; c.beginPath(); c.arc(880, 96, 58, 0, 7); c.fill();
-  const ridge = (base, amp, col, seed) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, hor);
-    for (let x = 0; x <= W; x += 24) c.lineTo(x, hor - base - Math.abs(Math.sin(x / 165 + seed)) * amp - Math.sin(x / 43 + seed) * 13);
-    c.lineTo(W, hor); c.closePath(); c.fill(); };
-  ridge(126, 92, "#33506e", 1.2); ridge(64, 66, "#274435", 4.1); ridge(8, 40, "#1d3327", 2.3);
+  const ridgeY = (base, amp, seed, x) =>
+    hor - base - Math.abs(Math.sin(x / 165 + seed)) * amp - Math.sin(x / 43 + seed) * 13;
+  const ridge = (base, amp, col, rim, seed) => {
+    const g = c.createLinearGradient(0, hor - base - amp, 0, hor);
+    g.addColorStop(0, col); g.addColorStop(1, "#14231b");
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, hor);
+    for (let x = 0; x <= W; x += 16) c.lineTo(x, ridgeY(base, amp, seed, x));
+    c.lineTo(W, hor); c.closePath(); c.fill();
+    // sun rim-light along the crest + shaded gullies: depth, not flat bands
+    c.strokeStyle = rim; c.lineWidth = 2.5; c.beginPath();
+    for (let x = 0; x <= W; x += 16) { const y = ridgeY(base, amp, seed, x);
+      x ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.stroke();
+    c.strokeStyle = "rgba(0,0,0,.22)"; c.lineWidth = 5;
+    for (let i = 0; i < 9; i++) { const x = 40 + i * 118 + seed * 17;
+      c.beginPath(); c.moveTo(x, ridgeY(base, amp, seed, x) + 4);
+      c.lineTo(x + 26, hor - 6); c.stroke(); }
+  };
+  ridge(126, 92, "#3d6284", "rgba(255,217,160,.75)", 1.2);
+  ridge(64, 66, "#2f5a40", "rgba(255,205,140,.55)", 4.1);
+  ridge(8, 40, "#234434", "rgba(190,230,190,.35)", 2.3);
   const ground = c.createLinearGradient(0, hor, 0, H);
-  ground.addColorStop(0, "#2c4a33"); ground.addColorStop(1, "#16281c");
+  ground.addColorStop(0, "#38603f"); ground.addColorStop(0.55, "#274a30");
+  ground.addColorStop(1, "#16281c");
   c.fillStyle = ground; c.fillRect(0, hor, W, H - hor);
   // pine forest texture (deterministic, so screenshots are stable)
   for (let i = 0; i < 130; i++) {
@@ -26,22 +45,61 @@ WB.drawTerrain = (c, s, W, H) => {
   // scoop lake with wake lines + window label
   c.fillStyle = "#2f8fb8"; c.beginPath(); c.ellipse(208, hor + 122, 202, 46, 0, 0, 7); c.fill();
   c.fillStyle = "#3fa7c9"; c.beginPath(); c.ellipse(208, hor + 116, 188, 40, 0, 0, 7); c.fill();
+  // sun glint path + ridge reflection shimmering on the scoop water
+  const glint = c.createLinearGradient(120, hor + 84, 330, hor + 160);
+  glint.addColorStop(0, "rgba(255,233,184,0)"); glint.addColorStop(0.5, "rgba(255,233,184,.5)");
+  glint.addColorStop(1, "rgba(255,233,184,0)");
+  c.fillStyle = glint; c.beginPath(); c.ellipse(228, hor + 122, 150, 34, -0.06, 0, 7); c.fill();
   c.strokeStyle = "rgba(220,245,255,.65)"; c.lineWidth = 2;
-  for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(70 + i * 26, hor + 104 + i * 9); c.lineTo(190 + i * 30, hor + 100 + i * 9); c.stroke(); }
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(70 + i * 26, hor + 100 + i * 8); c.lineTo(190 + i * 30, hor + 96 + i * 8); c.stroke(); }
+  c.strokeStyle = "rgba(38,68,52,.55)"; c.lineWidth = 3;
+  for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(96 + i * 44, hor + 138 + (i % 2) * 7);
+    c.lineTo(150 + i * 44, hor + 134 + (i % 2) * 7); c.stroke(); }
+  c.fillStyle = "rgba(8,28,44,.72)"; c.beginPath();
+  c.ellipse(208, hor + 92, 196, 15, 0, 0, 7); c.fill();
   c.fillStyle = "#eaf7ff"; c.font = "bold 15px system-ui"; c.textAlign = "center";
-  c.fillText("MIRROR LAKE · SCOOP <260 FT · 92–150 KT", 208, hor + 98);
-  // fire line: flames, smoke column, homes at risk
+  c.fillText("MIRROR LAKE · SCOOP <260 FT · 92–150 KT", 208, hor + 97);
+  // Home Strip 27 ahead in the distance: runway proof on the cover itself
+  c.fillStyle = "#39414a"; c.beginPath();
+  c.moveTo(572, hor + 60); c.lineTo(618, hor + 14); c.lineTo(656, hor + 14);
+  c.lineTo(710, hor + 60); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(572, hor + 60); c.lineTo(618, hor + 14);
+  c.moveTo(710, hor + 60); c.lineTo(656, hor + 14); c.stroke();
+  c.fillStyle = "#fff";
+  c.fillRect(638, hor + 22, 4, 9); c.fillRect(637, hor + 38, 5, 12);
+  c.fillRect(596, hor + 50, 14, 6); c.fillRect(628, hor + 50, 14, 6);
+  c.fillRect(660, hor + 50, 14, 6);
+  c.font = "bold 17px system-ui"; c.textAlign = "center";
+  c.fillText("27", 641, hor + 48);
+  c.font = "bold 13px system-ui";
+  c.fillStyle = "rgba(8,16,26,.85)"; c.fillRect(578, hor - 12, 124, 21);
+  c.fillStyle = "#fff"; c.fillText("HOME STRIP 27", 640, hor + 3);
+  // fire line: layered flames, drifting smoke column, homes at risk
   const fire = WB.FIRES[s.fireIdx % 18];
-  for (let i = 0; i < 9; i++) { c.fillStyle = "rgba(38,34,38,.5)";
-    c.beginPath(); c.arc(742 + i * 30, hor - 18 - i * 15, 22 + i * 5, 0, 7); c.fill(); }
-  for (let i = 0; i < 30; i++) { const x = 690 + ((i * 47) % 316), y = hor + 70 + ((i * 31) % 96), hgt = 26 + ((i * 53) % 62);
-    c.fillStyle = i % 3 ? "#ff7a2f" : "#ffc23c";
-    c.beginPath(); c.moveTo(x - 11, y); c.lineTo(x + Math.sin(i * 2.1) * 5, y - hgt); c.lineTo(x + 11, y); c.closePath(); c.fill(); }
+  for (let i = 0; i < 13; i++) { // smoke rises into the gap under the panel, drifts right
+    const t = i / 12, x = 762 + t * 168 + Math.sin(i * 1.3) * 12;
+    const y = hor + 26 - t * 76, r = 17 + t * 30;
+    const sg = c.createRadialGradient(x, y, 2, x, y, r);
+    sg.addColorStop(0, "rgba(44,38,44," + (0.78 - t * 0.42) + ")");
+    sg.addColorStop(1, "rgba(52,46,50,0)");
+    c.fillStyle = sg; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  const flame = (x, y, w, h, lean, col) => { c.fillStyle = col; c.beginPath();
+    c.moveTo(x - w, y);
+    c.quadraticCurveTo(x - w * 0.7, y - h * 0.55, x + lean, y - h);
+    c.quadraticCurveTo(x + w * 0.75, y - h * 0.5, x + w, y);
+    c.quadraticCurveTo(x, y + h * 0.08, x - w, y); c.closePath(); c.fill(); };
+  for (let i = 0; i < 30; i++) { const x = 690 + ((i * 47) % 316),
+      y = hor + 72 + ((i * 31) % 96), hgt = 30 + ((i * 53) % 66), lean = Math.sin(i * 2.1) * 7;
+    flame(x, y, 13, hgt, lean, i % 3 ? "#e85a1e" : "#ff7a2f");
+    flame(x, y, 8.5, hgt * 0.72, lean * 0.8, "#ffc23c");
+    flame(x, y, 4.5, hgt * 0.44, lean * 0.6, "#fff3c4"); }
   for (let i = 0; i < 7; i++) { const x = 706 + i * 42, y = hor + 178; // homes row
     c.fillStyle = "#e8dcc2"; c.fillRect(x, y, 20, 14); c.fillStyle = "#8a4a32";
     c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x + 10, y - 10); c.lineTo(x + 23, y); c.closePath(); c.fill(); }
-  c.fillStyle = "#fff"; c.font = "bold 17px system-ui";
-  c.fillText(fire.name.toUpperCase() + " FIRE · " + fire.homes + " HOMES · " + Math.round(fire.contained) + "%", 842, hor + 46, 350);
+  c.fillStyle = "rgba(40,14,6,.78)"; c.fillRect(688, hor + 24, 320, 28);
+  c.fillStyle = "#fff"; c.font = "bold 17px system-ui"; c.textAlign = "center";
+  c.fillText(fire.name.toUpperCase() + " FIRE · " + fire.homes + " HOMES · " + Math.round(fire.contained) + "%", 848, hor + 44, 312);
   // drop ring with wind arrow (drop into wind, priced on the HUD)
   c.strokeStyle = "#ffd75e"; c.lineWidth = 5; c.beginPath(); c.ellipse(596, hor + 102, 78, 27, 0, 0, 7); c.stroke();
   c.strokeStyle = "rgba(255,215,94,.5)"; c.lineWidth = 2; c.beginPath(); c.ellipse(596, hor + 102, 52, 17, 0, 0, 7); c.stroke();

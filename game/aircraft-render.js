@@ -34,7 +34,9 @@ WB.drawPlane = (c, x, y, scale, bank, hullCol, wingCol, label, waterFrac, droppi
     c.beginPath(); c.ellipse(ex + 8, -34, 9, 40, 0.35, 0, 7); c.stroke();
     c.fillStyle = "#ffd75e"; c.beginPath(); c.arc(ex + 8, -34, 5, 0, 7); c.fill();
   });
-  c.fillStyle = "#fff"; c.font = "bold 20px system-ui"; c.textAlign = "center"; c.fillText(label, -18, 22);
+  c.font = "bold 20px system-ui"; c.textAlign = "center";
+  c.strokeStyle = "rgba(90,26,10,.9)"; c.lineWidth = 4; c.strokeText(label, -18, 22);
+  c.fillStyle = "#fff"; c.fillText(label, -18, 22);
   // tank doors + water bar on the hull
   c.fillStyle = "#20303f"; c.fillRect(-58, 28, 104, 13);
   c.fillStyle = "#3fa7c9"; c.fillRect(-58, 28, 104 * WB.clamp(waterFrac, 0, 1), 13);

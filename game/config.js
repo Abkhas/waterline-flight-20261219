@@ -6,3 +6,11 @@ WB.CONFIG={title:"WATERLINE",craft:"MULE-9 water bomber",sorties:12,fires:18,lak
 WB.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 WB.lerp=(a,b,t)=>a+(b-a)*t;
 WB.fmt=(n,d=0)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+WB.PHASES = ["fly", "debrief", "crashed"];
+WB.DROP_ALT_FT = 620;        // priced drop height quoted on the cover
+WB.SCOOP_MAX_FT = 260;       // scoop window ceiling
+WB.SCOOP_MIN_KT = 92; WB.SCOOP_MAX_KT = 150;
+WB.HOMES_LOSE_AT = 40;       // valley lost even if the aircraft survives
+WB.sign = n => (n >= 0 ? "+" : "") + WB.fmt(n);
+WB.pct = (v, max) => Math.round(WB.clamp(v / max, 0, 1) * 100) + "%";
